@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechLab Store — Sistema de Gestión &amp; E-Commerce</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Barra de navegacion superior -->
+    <header class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="#inicio" class="brand" onclick="navegar('inicio'); return false;">
+                <span class="brand-logo">TL</span>
+                <div>
+                    <span class="brand-name">TechLab Store</span>
+                    <span class="brand-sub">E-Commerce &amp; Gestión</span>
+                </div>
+            </a>
+
+            <nav class="nav-links" aria-label="Navegación principal">
+                <button class="nav-btn active" data-section="inicio" onclick="navegar('inicio')">Inicio</button>
+                <button class="nav-btn" data-section="productos" onclick="navegar('productos')">Productos</button>
+                <button class="nav-btn" data-section="categorias" onclick="navegar('categorias')">Categorías</button>
+                <button class="nav-btn" data-section="carrito" onclick="navegar('carrito')">
+                    Carrito <span class="badge-count" id="cart-badge">0</span>
+                </button>
+                <button class="nav-btn" data-section="pedidos" onclick="navegar('pedidos')">Pedidos</button>
+                <button class="nav-btn" data-section="admin" onclick="navegar('admin')">
+                    Administración <span class="badge-alert hidden" id="stock-alert-badge">0</span>
+                </button>
+            </nav>
+
+            <div class="nav-user">
+                <div class="user-pill" title="Usuario activo en sesión">
+                    <span class="user-dot"></span>
+                    <select id="active-user-select" aria-label="Cambiar usuario activo"></select>
+                </div>
+                <button class="btn-exit" onclick="cerrarSesion()">Salir</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor de notificaciones Toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Contenido principal -->
+    <main class="container" id="app-main">
+        <!-- SECCION 1: INICIO Y MENU INTERACTIVO -->
+        <section id="sec-inicio" class="view-section active">
+            <div class="hero-card">
+                <div class="hero-copy">
+                    <span class="hero-tag">Spring Boot + MySQL + REST API</span>
+                    <h1>Tecnología, café de especialidad y equipamiento para tu setup</h1>
+                    <p>
+                        Plataforma integral de E-Commerce con gestión de catálogo, categorías,
+                        carrito de compras, validación automática de stock, historial de pedidos y alertas de inventario.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="navegar('productos')">Explorar Catálogo</button>
+                        <button class="btn btn-secondary" onclick="navegar('carrito')">Ir al Carrito</button>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <span class="stat-label">Productos</span>
+                        <strong class="stat-value" id="stat-productos">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Categorías</span>
+                        <strong class="stat-value" id="stat-categorias">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Pedidos</span>
+                        <strong class="stat-value" id="stat-pedidos">0</strong>
+                    </div>
+                    <div class="stat-box stat-warning">
+                        <span class="stat-label">Stock Mínimo</span>
+                        <strong class="stat-value" id="stat-alertas">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Principal Interactivo requerido -->
+            <div class="panel terminal-menu-panel">
+                <div class="terminal-header">
+                    <code>=============================================</code>
+                    <h2>SISTEMA DE GESTIÓN - TECHLAB</h2>
+                    <code>=============================================</code>
+                </div>
+                <div class="menu-grid">
+                    <button class="menu-option" onclick="navegar('productos')">
+                        <span class="menu-num">1)</span>
+                        <div>
+                            <strong>Gestionar Productos</strong>
+                            <small>Agregar, listar, buscar por ID/nombre, actualizar y eliminar</small>
+                        </div>
+                    </button>
+                    <button class="menu-option" onclick="navegar('categorias')">
+                        <span class="menu-num">2)</span>
+                        <div>
+                            <strong>Gestionar Categorías</strong>
+                            <small>Organizar el catálogo por categorías y filtrar productos</small>
+                        </div>
+                    </button>
+                    <button class="menu-option" onclick="navegar('carrito')">
+                        <span class="menu-num">3)</span>
+                        <div>
+                            <strong>Ver Carrito de Compras</strong>
+                            <small>Revisar productos seleccionados, cantidades y costo total</small>
+                        </div>
+                    </button>
+                    <button class="menu-option" onclick="navegar('carrito', { highlightCheckout: true })">
+                        <span class="menu-num">4)</span>
+                        <div>
+                            <strong>Realizar Pedido</strong>
+                            <small>Confirmar compra con validación y descuento automático de stock</small>
+                        </div>
+                    </button>
+                    <button class="menu-option" onclick="navegar('pedidos')">
+                        <span class="menu-num">5)</span>
+                        <div>
+                            <strong>Consultar Historial de Pedidos</strong>
+                            <small>Ver pedidos por usuario y gestionar estados (pendiente a entregado)</small>
+                        </div>
+                    </button>
+                    <button class="menu-option" onclick="navegar('admin')">
+                        <span class="menu-num">6)</span>
+                        <div>
+                            <strong>Administración (usuarios y stock)</strong>
+                            <small>Alertas de stock mínimo, reposición rápida y usuarios</small>
+                        </div>
+                    </button>
+                    <button class="menu-option menu-exit" onclick="cerrarSesion()">
+                        <span class="menu-num">7)</span>
+                        <div>
+                            <strong>Salir</strong>
+                            <small>Finalizar la sesión del usuario actual</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION 2: PRODUCTOS -->
+        <section id="sec-productos" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Productos</h2>
+                    <p>Catálogo completo con soporte para productos estándar, bebidas y comidas.</p>
+                </div>
+                <div class="submenu-pills">
+                    <button class="pill-btn pill-primary" onclick="abrirModalProducto()">a) Agregar Producto</button>
+                    <button class="pill-btn" onclick="cargarProductos()">b) Listar Productos</button>
+                    <button class="pill-btn" onclick="enfocarBuscador()">c) Buscar por ID / Nombre</button>
+                    <button class="pill-btn" onclick="alternarModoTabla()">d/e) Vista Tabla (Editar/Eliminar)</button>
+                    <button class="pill-btn pill-ghost" onclick="navegar('inicio')">f) Volver al menú principal</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <input type="text" id="search-product-input" placeholder="Buscar producto por ID (ej: 10) o nombre (ej: Café)...">
+                    <button class="btn btn-primary" onclick="buscarProductos()">Buscar</button>
+                    <button class="btn btn-light" onclick="limpiarBusquedaProductos()">Ver Todos</button>
+                </div>
+                <div class="filter-box">
+                    <select id="filter-category-select" onchange="filtrarPorCategoria()">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Resultado de busqueda detallada por ID -->
+            <div id="product-search-highlight" class="highlight-banner hidden"></div>
+
+            <!-- Vista Tarjetas E-Commerce -->
+            <div id="products-grid" class="products-grid"></div>
+
+            <!-- Vista Tabla CRUD -->
+            <div id="products-table-wrapper" class="panel hidden">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto</th>
+                                <th>Tipo / Detalle</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION 3: CATEGORIAS -->
+        <section id="sec-categorias" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Categorías</h2>
+                    <p>Administrá las categorías del catálogo TechLab.</p>
+                </div>
+                <button class="btn btn-light" onclick="navegar('inicio')">Volver al menú principal</button>
+            </div>
+
+            <div class="two-col">
+                <div class="panel">
+                    <h3 id="cat-form-title">Nueva Categoría</h3>
+                    <form id="category-form" class="stack-form">
+                        <input type="hidden" id="cat-id">
+                        <label>
+                            Nombre *
+                            <input type="text" id="cat-nombre" required maxlength="80" placeholder="Ej: Wearables">
+                        </label>
+                        <label>
+                            Descripción
+                            <textarea id="cat-descripcion" rows="3" maxlength="255" placeholder="Descripción breve de la categoría"></textarea>
+                        </label>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+                            <button type="button" class="btn btn-light hidden" id="cat-cancel-edit" onclick="resetearFormCategoria()">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Categorías Registradas</h3>
+                    <div id="categories-list" class="categories-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION 4: CARRITO DE COMPRAS Y REALIZAR PEDIDO -->
+        <section id="sec-carrito" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Carrito de Compras &amp; Realizar Pedido</h2>
+                    <p>Usuario comprando: <strong id="cart-user-label">-</strong></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-light" onclick="navegar('productos')">Seguir Comprando</button>
+                    <button class="btn btn-light" onclick="navegar('inicio')">Volver al menú principal</button>
+                </div>
+            </div>
+
+            <div id="cart-error-box" class="alert-box alert-danger hidden"></div>
+            <div id="cart-success-box" class="alert-box alert-success hidden"></div>
+
+            <div class="two-col cart-layout">
+                <div class="panel">
+                    <h3>Productos en tu carrito</h3>
+                    <div id="cart-items-container"></div>
+                </div>
+
+                <div class="panel checkout-summary">
+                    <h3>Resumen del Pedido</h3>
+                    <div class="summary-row">
+                        <span>Ítems totales</span>
+                        <strong id="cart-total-items">0</strong>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Costo Total</span>
+                        <strong id="cart-total-amount">$0.00</strong>
+                    </div>
+                    <p class="muted-note">
+                        Al confirmar, se enviará <code>POST /api/pedidos</code> validando stock en tiempo real
+                        y creando el pedido en estado <strong>pendiente</strong>.
+                    </p>
+                    <button id="btn-checkout" class="btn btn-primary btn-block" onclick="realizarPedido()">
+                        Realizar Pedido
+                    </button>
+                    <button class="btn btn-light btn-block" onclick="vaciarCarrito()">Vaciar Carrito</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION 5: HISTORIAL Y GESTION DE PEDIDOS -->
+        <section id="sec-pedidos" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Historial y Gestión de Pedidos</h2>
+                    <p>Consultá el historial por usuario y actualizá el estado de cada pedido.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="toggle-group">
+                        <button class="pill-btn pill-primary" id="btn-orders-user" onclick="cargarPedidos('usuario')">Pedidos del Usuario Activo</button>
+                        <button class="pill-btn" id="btn-orders-all" onclick="cargarPedidos('todos')">Todos los Pedidos</button>
+                    </div>
+                    <button class="btn btn-light" onclick="navegar('inicio')">Volver al menú principal</button>
+                </div>
+            </div>
+
+            <div id="orders-list" class="orders-list"></div>
+        </section>
+
+        <!-- SECCION 6: ADMINISTRACION (USUARIOS Y STOCK) -->
+        <section id="sec-admin" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Administración (Usuarios y Stock)</h2>
+                    <p>Monitoreo de stock mínimo, reposición rápida y administración de usuarios.</p>
+                </div>
+                <button class="btn btn-light" onclick="navegar('inicio')">Volver al menú principal</button>
+            </div>
+
+            <div class="panel alert-panel">
+                <div class="panel-header-row">
+                    <div>
+                        <h3>Alertas de Stock Mínimo</h3>
+                        <p class="muted-note">Productos cuyo stock actual es menor o igual a su umbral mínimo.</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="cargarAlertasStock()">Actualizar Alertas</button>
+                </div>
+                <div id="low-stock-container" class="low-stock-grid"></div>
+            </div>
+
+            <div class="two-col" style="margin-top: 1.5rem;">
+                <div class="panel">
+                    <h3>Registrar Nuevo Usuario</h3>
+                    <form id="user-form" class="stack-form">
+                        <label>
+                            Nombre completo *
+                            <input type="text" id="usr-nombre" required maxlength="100" placeholder="Ej: Camila Backend">
+                        </label>
+                        <label>
+                            Email *
+                            <input type="email" id="usr-email" required placeholder="camila@techlab.com">
+                        </label>
+                        <label>
+                            Rol
+                            <select id="usr-rol">
+                                <option value="CLIENTE">CLIENTE</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Usuarios del Sistema</h3>
+                    <div id="users-list" class="users-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION 7: SALIR / SESION FINALIZADA -->
+        <section id="sec-salir" class="view-section">
+            <div class="panel logout-panel">
+                <div class="logout-icon">👋</div>
+                <h2>Sesión finalizada correctamente</h2>
+                <p>Has salido del Sistema de Gestión TechLab Store. Podés volver a ingresar seleccionando un usuario.</p>
+                <div class="logout-controls">
+                    <select id="relogin-user-select" aria-label="Seleccionar usuario para ingresar"></select>
+                    <button class="btn btn-primary" onclick="iniciarSesion()">Ingresar nuevamente</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL CREAR / EDITAR PRODUCTO -->
+    <div id="product-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-product-title">Agregar Producto</h3>
+                <button class="modal-close" onclick="cerrarModalProducto()">&times;</button>
+            </div>
+            <form id="product-form" class="stack-form">
+                <input type="hidden" id="prod-id">
+                <div class="form-row">
+                    <label>
+                        Nombre *
+                        <input type="text" id="prod-nombre" required maxlength="120" placeholder="Ej: Café Premium">
+                    </label>
+                    <label>
+                        Categoría *
+                        <select id="prod-categoria" required></select>
+                    </label>
+                </div>
+                <label>
+                    Descripción
+                    <textarea id="prod-descripcion" rows="2" maxlength="500" placeholder="Descripción detallada del producto"></textarea>
+                </label>
+                <div class="form-row three">
+                    <label>
+                        Precio (USD) *
+                        <input type="number" id="prod-precio" step="0.01" min="0.01" required placeholder="12.50">
+                    </label>
+                    <label>
+                        Stock *
+                        <input type="number" id="prod-stock" min="0" required placeholder="100">
+                    </label>
+                    <label>
+                        Stock Mínimo
+                        <input type="number" id="prod-stock-min" min="0" value="5">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>
+                        URL de Imagen
+                        <input type="url" id="prod-imagen" placeholder="https://ejemplo.com/imagen.jpg">
+                    </label>
+                    <label>
+                        Tipo de Producto (POO)
+                        <select id="prod-tipo" onchange="actualizarCamposTipoProducto()">
+                            <option value="GENERAL">Estándar (Producto)</option>
+                            <option value="BEBIDA">Bebida (Subclase)</option>
+                            <option value="COMIDA">Comida (Subclase)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <!-- Campos especificos de Bebida -->
+                <div id="fields-bebida" class="form-row hidden">
+                    <label>
+                        Volumen (Litros)
+                        <input type="number" id="prod-volumen" step="0.01" min="0.05" placeholder="0.50">
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="prod-fria"> Bebida fría
+                    </label>
+                </div>
+
+                <!-- Campos especificos de Comida -->
+                <div id="fields-comida" class="form-row hidden">
+                    <label>
+                        Fecha de Vencimiento
+                        <input type="date" id="prod-vencimiento">
+                    </label>
+                    <label>
+                        Peso (gramos)
+                        <input type="number" id="prod-peso" min="1" placeholder="250">
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" onclick="cerrarModalProducto()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR ELIMINACION -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3>Confirmar eliminación</h3>
+                <button class="modal-close" onclick="cerrarModalConfirmacion()">&times;</button>
+            </div>
+            <p id="confirm-modal-text" style="margin: 0.75rem 0 1.25rem;"></p>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="cerrarModalConfirmacion()">Cancelar</button>
+                <button class="btn btn-danger" id="confirm-modal-btn">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
